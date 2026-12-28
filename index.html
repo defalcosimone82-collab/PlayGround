@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23080d18'/%3E%3Ctext x='8' y='31' font-size='30' font-family='sans-serif' font-weight='bold' fill='%23f6c94c'%3EO%3C/text%3E%3C/svg%3E">
+  <title>Le Ombre Remastered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <div id="game-world" aria-label="Arena 3D di combattimento"></div>
+    <div class="vignette"></div>
+    <header class="hud-top">
+      <div class="brand"><span class="brand-mark">O</span><div><b>LE OMBRE</b><small>REMASTERED</small></div></div>
+      <div class="wave-card"><span class="wave-icon">✦</span><div><small>ONDATA</small><b id="wave-number">01 <i>/ 05</i></b></div></div>
+      <div class="score-card"><span>◇</span><b id="score">0000</b></div>
+      <button class="pause-btn" id="pause-btn" aria-label="Pausa">Ⅱ</button>
+    </header>
+    <section class="hero-hud">
+      <div class="portrait" id="hero-portrait"><span>✦</span></div>
+      <div class="hero-info"><div class="hero-name-row"><b id="hero-name">IL PROTAGONISTA</b><span id="hero-index">01 / 08</span></div><div class="health-track"><div id="health-fill"></div></div><small id="hero-role">IL CAPO DELLE OMBRE</small></div>
+      <div class="team-count"><span>GRUPPO</span><b><i id="alive-count">08</i><small> / 08</small></b></div>
+    </section>
+    <div id="enemy-readout" class="enemy-readout"><span class="enemy-dot"></span><span id="enemy-label">OMBRA OSTILE</span><b id="enemy-count">03</b></div>
+    <div id="notice" class="notice">PRONTI A COMBATTERE</div>
+    <section class="mobile-controls" aria-label="Comandi di gioco">
+      <div class="left-controls"><div class="joystick" id="joystick"><div class="joy-ring"></div><div class="joy-knob" id="joy-knob"><span></span></div><small>MUOVI</small></div></div>
+      <div class="right-controls">
+        <button class="control-btn swap-btn" id="swap-btn"><span class="swap-icon">⇄</span><small>CAMBIA</small></button>
+        <button class="control-btn super-btn" id="super-btn"><span class="super-spark">✦</span><b>SUPER</b><small id="super-label">PRONTA</small></button>
+        <button class="control-btn attack-btn" id="attack-btn"><span class="attack-flash"></span><b>M1</b><small>ATTACCO</small></button>
+      </div>
+    </section>
+    <div class="desktop-hint">JOYSTICK PER MUOVERTI <span>·</span> M1 ATTACCO <span>·</span> SUPER PER LO SCONTRO FINALE</div>
+    <div class="start-screen" id="start-screen">
+      <div class="start-content">
+        <div class="eyebrow"><span></span> OTTO EROI. UN SOLO DESTINO. <span></span></div>
+        <h1>LE <em>OMBRE</em><br><span>REMASTERED</span></h1>
+        <p>Le creature del buio sono arrivate.<br>La squadra è pronta. <b>Tu sei pronto?</b></p>
+        <div class="roster" id="roster"></div>
+        <button class="start-btn" id="start-btn"><span>ENTRA NELL’ARENA</span><b>↗</b></button>
+        <small class="start-tip">GIOCO OTTIMIZZATO PER TELEFONO · USA I COMANDI TOUCH</small>
+      </div>
+      <div class="start-glow"></div>
+    </div>
+    <div class="pause-screen hidden" id="pause-screen"><div class="pause-panel"><span class="pause-symbol">Ⅱ</span><h2>PAUSA</h2><p>La battaglia ti aspetta.</p><button id="resume-btn">TORNA IN ARENA <b>↗</b></button><button class="restart-link" id="restart-btn">RICOMINCIA LA PARTITA</button></div></div>
+    <div class="result-screen hidden" id="result-screen"><div class="result-panel"><span class="result-kicker">LE OMBRE NON SI ARRENDONO</span><h2 id="result-title">VITTORIA!</h2><p id="result-copy">L’arena è salva. Per ora.</p><button id="again-btn">GIOCA ANCORA <b>↗</b></button></div></div>
+    <div class="loading" id="loading"><span class="loader"></span><b>CARICAMENTO ARENA</b></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
