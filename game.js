@@ -3,13 +3,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $ = id => document.getElementById(id);
 const rosterData = [
   {name:'IL PROTAGONISTA',short:'Protagonista',role:'IL CAPO DELLE OMBRE',color:0xe9b84b,shape:'spike',skin:0xd69b72,hair:0x283342,super:'bolla'},
-  {name:'CICCIRILLO',short:'Ciccirillo',role:'IL DOMINIO DI GRIGLIA',color:0x56c4cf,shape:'wide',skin:0xc98764,hair:0x322920,super:'griglia'},
+  {name:'CICCIRILLO',short:'Ciccirillo',role:'IL DOMINIO DI GRIGLIA',color:0x56c4cf,shape:'wide',skin:0xc98764,hair:0x322920,super:'griglia',shortHair:true},
   {name:'BEJAMINO',short:'Bejamino',role:'IL DOMINIO VULCANICO',color:0x70b580,shape:'square',skin:0xe0ad83,hair:0x493425,super:'vulcano'},
   {name:'COCI COCCO',short:'Coci Cocco',role:'LA GRANDE MANO',color:0xe78561,shape:'bald',skin:0x98684f,hair:0x252323,super:'mano'},
   {name:'PAT FUST',short:'Pat Fust',role:'IL PUGNO DEL CIELO',color:0xb98ae5,shape:'quiff',skin:0xe0ae8b,hair:0x67452d,super:'mano'},
   {name:'BUSTO ARSIZIO',short:'Busto Arsizio',role:'IL TON 618',color:0xe5a74b,shape:'round',skin:0xd4a17b,hair:0x372b2a,super:'ton618'},
   {name:'BRUSCHETTA',short:'Bruschetta',role:'IL TEMPORALE INFERNO',color:0xf07852,shape:'toast',skin:0xc87835,hair:0x8d471e,super:'temporale'},
-  {name:'MOZZAFIATO',short:'Mozzafiato',role:'IL LASER VAPORIZZANTE',color:0x5e9be8,shape:'tall',skin:0xd89f78,hair:0x302c31,super:'laser'}
+  {name:'MOZZAFIATO',short:'Mozzafiato',role:'IL LASER VAPORIZZANTE',color:0x5e9be8,shape:'tall',skin:0xd89f78,hair:0x302c31,super:'laser',shortHair:true}
 ];
 const roster = $('roster');
 rosterData.forEach((c,i)=>{roster.insertAdjacentHTML('beforeend',`<div class="roster-chip"><i>0${i+1}</i>${c.short}</div>`)});
@@ -68,6 +68,10 @@ function makeHero(data,index){
   if(data.shape==='bald'){mesh(sphereGeo,skinMat,root,[0,2.48,0],[.43,.15,.41])}
   else if(data.shape==='spike'){
    mesh(sphereGeo,hairMat,root,[-.12,2.49,-.01],[.37,.19,.34]);for(let i=0;i<4;i++){const sp=mesh(new THREE.ConeGeometry(.13,.55,5),hairMat,root,[-.22+i*.13,2.81-Math.abs(1.5-i)*.05,0],[1,1,1]);sp.rotation.z=(i-1.5)*-.18}
+  }else if(data.shortHair){
+   // Capelli cortissimi proporzionati alla testa, con frangetta compatta.
+   mesh(sphereGeo,hairMat,root,[0,2.43,-.015],[.44,.13,.39]);
+   mesh(boxGeo,hairMat,root,[0,2.39,.36],[.38,.09,.10]);
   }else if(data.shape==='quiff'){
    mesh(sphereGeo,hairMat,root,[-.1,2.48,-.01],[.39,.16,.36]);const q=mesh(new THREE.ConeGeometry(.26,.62,6),hairMat,root,[.25,2.69,.01],[1,1,1]);q.rotation.z=-.68;
   }else{
@@ -92,7 +96,7 @@ function makeEnemy(id,wave){
  const bat=mesh(cylGeo,mat(0x503b2b,.7),root,[.66,1.08,.32],[.09,.95,.09]);bat.rotation.z=.32;
  const ringMesh=new THREE.Mesh(new THREE.RingGeometry(.38,.47,20),new THREE.MeshBasicMaterial({color:0xff5653,transparent:true,opacity:.8,side:THREE.DoubleSide}));ringMesh.rotation.x=-Math.PI/2;ringMesh.position.y=.04;root.add(ringMesh);
  const bar=new THREE.Group();bar.position.set(0,2.87,0);root.add(bar);mesh(boxGeo,mat(0x11151d),bar,[0,0,0],[.78,.09,.035]);const fill=mesh(boxGeo,mat(0xed5c58),bar,[0,0,.025],[.73,.045,.02]);
- const maxHealth=Math.max(22,28+wave*3);root.userData={id,health:maxHealth,maxHealth,attack:0,alive:true,hitFlash:0,healthFill:fill};return root;}
+ const maxHealth=Math.round(Math.max(36,56+wave*5));root.userData={id,health:maxHealth,maxHealth,attack:0,alive:true,hitFlash:0,retaliate:0,healthFill:fill};return root;}
 const heroesData=rosterData.map((_,i)=>({x:0,z:0}));
 let enemies=[],effects=[],powerFields=[],wave=1,score=0,current=0,playing=false,paused=false,won=false,superCharge=0,attackHeld=false,joy={x:0,y:0,active:false},elapsed=0,lastTime=0,noticeTimer=0,stageClearPending=false,emergencyBox=null,shopObject=null,shopStage=0,shopOpen=false;
 const shopCatalogSize=12000;
@@ -106,7 +110,7 @@ function createWave(){
  stageClearPending=false;
  enemies.forEach(e=>scene.remove(e));enemies=[];
  const count=Math.min(10,3+Math.floor(wave*.65));
- for(let i=0;i<count;i++){const e=makeEnemy(i,wave),cols=Math.min(count,5),row=Math.floor(i/5);e.position.set((i%cols-(cols-1)/2)*2.25+(row%2)*.7,0,-8-row*2.2);enemies.push(e)}
+ for(let i=0;i<count;i++){const e=makeEnemy(i,wave),cols=Math.min(count,4),row=Math.floor(i/4);e.position.set((i%cols-(cols-1)/2)*3.05+(row%2)*.55,0,-8-row*2.75);enemies.push(e)}
  showNotice(wave===1?'STAGE 01 · NEMICI IN ARRIVO':`STAGE ${String(wave).padStart(2,'0')} · ENTRANO NEMICI IN MASCHERA`);
  if(wave%7===0)dropEmergencyBox();
  if(wave%10===0)showShopPrompt();
@@ -114,12 +118,12 @@ function createWave(){
 }
 function livingEnemies(){return enemies.filter(e=>e.userData.alive)}
 function killEnemy(enemy,color=0xb8f7ff){if(!enemy?.userData.alive)return;enemy.userData.alive=false;enemy.visible=false;score+=100;spawnBurst(enemy.position.clone().add(new THREE.Vector3(0,1,0)),color,16);}
-function damageEnemy(enemy,damage,color=0xffd769){if(!enemy?.userData.alive)return;enemy.userData.health-=damage;enemy.userData.hitFlash=.2;if(enemy.userData.health<=0)killEnemy(enemy,color)}
+function damageEnemy(enemy,damage,color=0xffd769,attacker=null){if(!enemy?.userData.alive)return;enemy.userData.health-=damage;enemy.userData.hitFlash=.2;enemy.userData.retaliate=.55;if(attacker){const push=new THREE.Vector3().subVectors(enemy.position,attacker.position).setY(0);if(push.lengthSq()>.01)enemy.position.add(push.normalize().multiplyScalar(.24));}if(enemy.userData.health<=0)killEnemy(enemy,color)}
 function checkStageClear(){if(livingEnemies().length||stageClearPending)return;stageClearPending=true;setTimeout(()=>{stageClearPending=false;if(!playing)return;if(wave>=MAX_STAGE){won=true;finishGame(true)}else{wave++;createWave()}},700)}
-function makeShopUI(){if($('shop-layer'))return;const layer=document.createElement('section');layer.id='shop-layer';layer.className='shop-layer hidden';layer.innerHTML='<div class="shop-window"><header><div><small>BAZAR DELLE OMBRE · STOCK PROCEDURALE</small><h2>NEGOZIO <span id="shop-stage"></span></h2></div><button id="shop-close" aria-label="Chiudi negozio">×</button></header><p>12.000 oggetti nel catalogo · ogni refresh genera una selezione diversa.</p><div class="shop-stock" id="shop-stock"></div><footer><span id="shop-seed">STOCK #0001</span><button id="shop-refresh">⟳ REFRESH</button></footer></div>';document.getElementById('game-shell').appendChild(layer);$('shop-close').onclick=()=>{shopOpen=false;layer.classList.add('hidden')};$('shop-refresh').onclick=refreshShopStock;}
+function makeShopUI(){if($('shop-layer'))return;const layer=document.createElement('section');layer.id='shop-layer';layer.className='shop-layer hidden';layer.innerHTML='<div class="shop-window"><header><div><small>BAZAR DELLE OMBRE · STOCK PROCEDURALE</small><h2>NEGOZIO <span id="shop-stage"></span></h2></div><button id="shop-close" aria-label="Chiudi negozio">×</button></header><p>12.000 oggetti nel catalogo · 7 articoli per volta · refresh a €100.</p><div class="shop-stock" id="shop-stock"></div><footer><span id="shop-seed">STOCK #0001</span><button id="shop-refresh">⟳ REFRESH · €100</button></footer></div>';document.getElementById('game-shell').appendChild(layer);$('shop-close').onclick=()=>{shopOpen=false;layer.classList.add('hidden')};$('shop-refresh').onclick=refreshShopStock;}
 const itemNames=['Bolla di riserva','Guanti d’ombra','Stivali sprint','Medikit stellare','Carica super','Scudo cromato','Mazza di luce','Mantello prisma','Cuore extra','Lama vulcanica','Batteria TON 618','Occhio laser','Pozione coraggio','Armatura riflettente','Fulmine in bottiglia','Cristallo curativo'];
 const itemRarities=['COMUNE','RARO','EPICO','MITICO','LEGGENDARIO'];let shopRefreshCount=0;
-function refreshShopStock(){const stock=$('shop-stock');if(!stock)return;shopRefreshCount++;const seed=(Math.random()*shopCatalogSize|0)+1;const picks=new Set();while(picks.size<12)picks.add(Math.random()*shopCatalogSize|0);stock.innerHTML=[...picks].map((id,i)=>{const name=itemNames[id%itemNames.length],rarity=itemRarities[(id*7+i)%itemRarities.length],price=25+(id*31%476);return `<article class="shop-item rarity-${rarity.toLowerCase()}"><span class="item-icon">${['✦','◈','⬡','✧'][id%4]}</span><div><small>${rarity} · #${String(id+1).padStart(5,'0')}</small><b>${name}</b></div><strong>${price} ◇</strong><button data-buy="${id}" data-price="${price}">PRENDI</button></article>`}).join('');$('shop-seed').textContent=`STOCK #${String(shopRefreshCount).padStart(4,'0')} · ${seed.toString(16).toUpperCase()}`;stock.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=()=>{const price=Number(btn.dataset.price);if(score<price){showNotice('PUNTEGGIO INSUFFICIENTE');return}score-=price;superCharge=Math.min(100,superCharge+15);heroes[current].userData.health=Math.min(100,heroes[current].userData.health+20);btn.disabled=true;btn.textContent='PRESO';showNotice('OGGETTO ACQUISTATO · +CURA E SUPER');syncHud()})}
+function refreshShopStock(){const stock=$('shop-stock');if(!stock)return;if(shopRefreshCount>0){if(score<100){showNotice('€100 NECESSARI PER CAMBIARE DISPOSIZIONE');return}score-=100}else shopRefreshCount=1;const seed=(Math.random()*shopCatalogSize|0)+1;const picks=new Set();while(picks.size<7)picks.add(Math.random()*shopCatalogSize|0);stock.innerHTML=[...picks].map((id,i)=>{const name=itemNames[id%itemNames.length],rarity=itemRarities[(id*7+i)%itemRarities.length],price=25+(id*31%476);return `<article class="shop-item rarity-${rarity.toLowerCase()}"><span class="item-icon">${['✦','◈','⬡','✧'][id%4]}</span><div><small>${rarity} · #${String(id+1).padStart(5,'0')}</small><b>${name}</b></div><strong>${price} ◇</strong><button data-buy="${id}" data-price="${price}">PRENDI</button></article>`}).join('');$('shop-seed').textContent=`STOCK #${String(shopRefreshCount).padStart(4,'0')} · ${seed.toString(16).toUpperCase()}`;syncHud();stock.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=()=>{const price=Number(btn.dataset.price);if(score<price){showNotice('PUNTEGGIO INSUFFICIENTE');return}score-=price;superCharge=Math.min(100,superCharge+15);heroes[current].userData.health=Math.min(100,heroes[current].userData.health+20);btn.disabled=true;btn.textContent='PRESO';showNotice('OGGETTO ACQUISTATO · +CURA E SUPER');syncHud()})}
 function openShop(){if(!shopObject||shopObject.position.distanceTo(heroes[current].position)>3.3)return;makeShopUI();shopOpen=true;$('shop-layer').classList.remove('hidden');$('shop-stage').textContent=`· STAGE ${wave}`;refreshShopStock()}
 function updateWorldEvents(dt){const leader=heroes[current];if(emergencyBox){emergencyBox.position.y=Math.max(.65,emergencyBox.position.y-dt*6);emergencyBox.rotation.y+=dt*1.2;if(leader.position.distanceTo(emergencyBox.position)<2.1){emergencyBox.parent.remove(emergencyBox);emergencyBox=null;leader.userData.health=Math.min(100,leader.userData.health+45);superCharge=Math.min(100,superCharge+35);heroes.filter(h=>h.userData.alive).forEach(h=>h.userData.health=Math.min(100,h.userData.health+12));showNotice('SCATOLA DI EMERGENZA · SQUADRA CURATA!');syncHud()}}
  if(shopObject){const near=shopObject.position.distanceTo(leader.position)<4;const btn=$('visit-shop');if(btn)btn.classList.toggle('visible',near&&!shopOpen)}
