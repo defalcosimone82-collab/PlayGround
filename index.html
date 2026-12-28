@@ -29,6 +29,7 @@
     </section>
     <div id="enemy-readout" class="enemy-readout"><span class="enemy-dot"></span><span id="enemy-label">OMBRA OSTILE</span><b id="enemy-count">03</b></div>
     <div id="notice" class="notice">PRONTI A COMBATTERE</div>
+    <div id="dialogue" class="dialogue" aria-live="polite"></div>
     <section class="mobile-controls" aria-label="Comandi di gioco">
       <div class="left-controls"><div class="joystick" id="joystick"><div class="joy-ring"></div><div class="joy-knob" id="joy-knob"><span></span></div><small>MUOVI</small></div></div>
       <div class="right-controls">
@@ -49,6 +50,7 @@
       </div>
       <div class="start-glow"></div>
     </div>
+    <div class="hero-picker hidden" id="hero-picker" role="dialog" aria-modal="true" aria-labelledby="picker-title"><div class="picker-panel"><header><div><small>LA SQUADRA DELLE OMBRE</small><h2 id="picker-title">SCEGLI CHI GUIDARE</h2></div><button id="picker-close" aria-label="Chiudi elenco">×</button></header><p>Una sola Ombra alla volta. I compagni continuano a combattere.</p><div class="picker-roster" id="picker-roster"></div></div></div>
     <div class="pause-screen hidden" id="pause-screen"><div class="pause-panel"><span class="pause-symbol">Ⅱ</span><h2>PAUSA</h2><p>La battaglia ti aspetta.</p><button id="resume-btn">TORNA IN ARENA <b>↗</b></button><button class="restart-link" id="restart-btn">RICOMINCIA LA PARTITA</button><button class="settings-link" id="pause-settings-btn">⚙ IMPOSTAZIONI</button></div></div>
     <div class="settings-screen hidden" id="settings-screen"><div class="settings-panel"><header><div><small>CONFIGURAZIONE</small><h2>IMPOSTAZIONI</h2></div><button id="settings-close" aria-label="Chiudi impostazioni">×</button></header><div class="setting-row"><label for="quality-range">GRAFICA</label><input id="quality-range" type="range" min="0" max="2" value="2" step="1"><b id="quality-value">ALTA</b></div><div class="setting-row"><label for="sound-range">SUONO</label><input id="sound-range" type="range" min="0" max="100" value="70"><b id="sound-value">70%</b></div><div class="setting-row"><label for="effects-range">EFFETTI</label><input id="effects-range" type="range" min="0" max="100" value="100"><b id="effects-value">100%</b></div><div class="credits"><small>CREDITI</small><b>LE OMBRE REMASTERED</b><span>Design · Programmazione · Direzione artistica</span></div></div></div>
     <div class="result-screen hidden" id="result-screen"><div class="result-panel"><span class="result-kicker">LE OMBRE NON SI ARRENDONO</span><h2 id="result-title">VITTORIA!</h2><p id="result-copy">L’arena è salva. Per ora.</p><button id="again-btn">GIOCA ANCORA <b>↗</b></button></div></div>
