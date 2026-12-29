@@ -11,13 +11,17 @@ const rosterData = [
   {name:'BRUSCHETTA',short:'Bruschetta',role:'IL TEMPORALE INFERNO',color:0xf07852,shape:'toast',skin:0xc87835,hair:0x8d471e,super:'temporale'},
   {name:'MOZZAFIATO',short:'Mozzafiato',role:'IL LASER VAPORIZZANTE',color:0x5e9be8,shape:'tall',skin:0xd89f78,hair:0x302c31,super:'laser',shortHair:true}
 ];
+const extraRosterData=[
+  {name:'FIORE',short:'Fiore',role:'L’ALLEATA BRILLIANT',color:0xf0a0bd,shape:'round',skin:0xd9a27f,hair:0x70b580,super:'mano'},
+  {name:'CANE BOTTY BOTTY BOTTY',short:'Cane Botty',role:'IL FEDELE BOTTY BOTTY BOTTY',color:0x8d633f,shape:'round',skin:0x8d633f,hair:0x33291f,super:'bolla'}
+];
 const roster = $('roster');
-let selectedHero=-1, dialogueTimer=0, weatherIndex=-1, weatherParticles=null;
-function makeHeroChoice(c,i,compact=false){return `<button type="button" class="${compact?'picker-chip':'roster-chip'}" data-hero="${i}" style="--hero-color:#${c.color.toString(16).padStart(6,'0')}"><i>0${i+1}</i><span>${c.short}</span></button>`}
-roster.innerHTML=rosterData.map((c,i)=>makeHeroChoice(c,i)).join('');
-function selectInitialHero(index){selectedHero=index;roster.querySelectorAll('[data-hero]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.hero)===index));$('start-btn').disabled=index<0}
-roster.addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(b)selectInitialHero(Number(b.dataset.hero))});
-$('picker-roster').innerHTML=rosterData.map((c,i)=>makeHeroChoice(c,i,true)).join('');
+let selectedHero=-1, dialogueTimer=0, weatherIndex=-1, weatherParticles=null,extraCharactersUnlocked=localStorage.getItem('ombreExtrasUnlocked')==='true';
+function makeHeroChoice(c,i,compact=false,locked=false){return `<button type="button" class="${compact?'picker-chip':'roster-chip'}${locked?' locked':''}" data-hero="${i}" ${locked?'disabled':''} style="--hero-color:#${c.color.toString(16).padStart(6,'0')}"><i>${locked?'🔒':String(i+1).padStart(2,'0')}</i><span>${locked?'STAGE 25':c.short}</span></button>`}
+function renderRosters(){const data=[...rosterData,...extraRosterData],make=(compact)=>data.map((c,i)=>makeHeroChoice(c,i,compact,i>=rosterData.length&&!extraCharactersUnlocked)).join('');roster.innerHTML=make(false);$('picker-roster').innerHTML=make(true);selectInitialHero(selectedHero)}
+function selectInitialHero(index){if(index>=rosterData.length&&!extraCharactersUnlocked)return;selectedHero=index;roster.querySelectorAll('[data-hero]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.hero)===index));$('start-btn').disabled=index<0}
+roster.addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(b&&!b.disabled)selectInitialHero(Number(b.dataset.hero))});
+renderRosters();
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111c2a);
 scene.fog = new THREE.FogExp2(0x111c2a,0.021);
@@ -118,7 +122,7 @@ function makeEnemy(id,wave){
  const bar=new THREE.Group();bar.position.set(0,2.87,0);root.add(bar);mesh(boxGeo,mat(0x11151d),bar,[0,0,0],[.78,.09,.035]);const fill=mesh(boxGeo,mat(0xed5c58),bar,[0,0,.025],[.73,.045,.02]);
  const maxHealth=Math.round(Math.max(36,56+wave*5));root.userData={id,health:maxHealth,maxHealth,attack:0,alive:true,hitFlash:0,retaliate:0,healthFill:fill};return root;}
 const heroesData=rosterData.map((_,i)=>({x:0,z:0}));
-let enemies=[],effects=[],powerFields=[],wave=1,score=0,current=0,playing=false,paused=false,won=false,superCharge=0,attackHeld=false,joy={x:0,y:0,active:false},elapsed=0,lastTime=0,noticeTimer=0,stageClearPending=false,emergencyBox=null,shopObject=null,shopStage=0,shopOpen=false,settingsOpen=false,settingsWasPaused=false,shopWasPaused=false,shopItems=[],shopPurchased=new Set(),shopRefreshCount=0,settingsReturnToPause=false,pickerWasPaused=false,fiore=null,caneBotty=null;
+let enemies=[],effects=[],powerFields=[],wave=1,score=0,current=0,playing=false,paused=false,won=false,superCharge=0,attackHeld=false,joy={x:0,y:0,active:false},elapsed=0,lastTime=0,noticeTimer=0,stageClearPending=false,emergencyBox=null,shopObject=null,shopStage=0,shopOpen=false,settingsOpen=false,settingsWasPaused=false,shopWasPaused=false,shopItems=[],shopPurchased=new Set(),shopRefreshCount=0,settingsReturnToPause=false,pickerWasPaused=false,fiore=null,caneBotty=null,extraCharactersUnlocked=false;
 
 function makeFiore(){
  const root=new THREE.Group();scene.add(root);
